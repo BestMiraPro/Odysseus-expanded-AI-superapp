@@ -278,3 +278,74 @@ def test_delete_orphaned_provider_auth_revokes_only_after_last_of_several(monkey
         assert db.query(ProviderAuthSession).filter(ProviderAuthSession.id == "auth1").first() is None
     finally:
         db.close()
+
+
+# ── refresh_subscription_model_lists: stored lists follow their source ──
+
+def _stale_subscription_endpoints(monkeypatch, live_models):
+    import routes.model_routes as mr
+    from src import claude_subscription as cs
+
+    TestSessionLocal = _mem_db(monkeypatch)
+    monkeypatch.setattr(mr, "SessionLocal", TestSessionLocal)
+    monkeypatch.delenv("CLAUDE_SUBSCRIPTION_MODELS", raising=False)
+    seen = {}
+
+    def fake_resolve(ep):
+        return "live-bearer" if ep.id == "gpt" else None
+
+    def fake_fetch(token, timeout=10.0):
+        seen["token"] = token
+        return list(live_models)
+
+    monkeypatch.setattr(mr, "_resolve_probe_key", fake_resolve)
+    monkeypatch.setattr(csr.chatgpt_subscription, "fetch_available_models", fake_fetch)
+    db = TestSessionLocal()
+    try:
+        db.add(ModelEndpoint(
+            id="gpt", name="ChatGPT Subscription", base_url="https://chatgpt.com/backend-api/codex",
+            provider_auth_id="auth-gpt", model_refresh_mode="manual",
+            cached_models=json.dumps(["gpt-6.1-sol", "gpt-6-luna"]),
+        ))
+        db.add(ModelEndpoint(
+            id="claude", name="Claude Subscription", base_url=cs.endpoint_base_url("a" * 32),
+            provider_auth_id="a" * 32, model_refresh_mode="manual",
+            cached_models=json.dumps(["claude-opus-5-5", "claude-fable-5-1"]),
+        ))
+        db.add(ModelEndpoint(
+            id="api", name="Some API", base_url="https://api.example.com/v1", api_key="sk-x",
+            cached_models=json.dumps(["kept-as-is"]),
+        ))
+        db.commit()
+    finally:
+        db.close()
+    return mr, TestSessionLocal, seen
+
+
+def _stored_models(TestSessionLocal):
+    db = TestSessionLocal()
+    try:
+        return {ep.id: json.loads(ep.cached_models) for ep in db.query(ModelEndpoint).all()}
+    finally:
+        db.close()
+
+
+def test_refresh_subscription_model_lists_rereads_each_source(monkeypatch):
+    from src import claude_subscription as cs
+
+    live = ["gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-sol", "gpt-6-luna"]
+    mr, TestSessionLocal, seen = _stale_subscription_endpoints(monkeypatch, live)
+
+    assert mr.refresh_subscription_model_lists() == 2
+    assert seen["token"] == "live-bearer"  # the auth session's token, not the empty row key
+    assert _stored_models(TestSessionLocal) == {
+        "gpt": live, "claude": list(cs.DEFAULT_MODELS), "api": ["kept-as-is"],
+    }
+    assert mr.refresh_subscription_model_lists() == 0  # nothing new the second time
+
+
+def test_refresh_subscription_model_lists_keeps_the_list_when_the_listing_fails(monkeypatch):
+    mr, TestSessionLocal, _seen = _stale_subscription_endpoints(monkeypatch, [])
+
+    assert mr.refresh_subscription_model_lists() == 1  # only the Claude list
+    assert _stored_models(TestSessionLocal)["gpt"] == ["gpt-6.1-sol", "gpt-6-luna"]

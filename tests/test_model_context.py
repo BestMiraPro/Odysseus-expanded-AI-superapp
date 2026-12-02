@@ -321,7 +321,8 @@ class TestLookupKnownCurrentModels:
 
     def test_claude_1m_models(self):
         for name in [
-            "claude-fable-5-1", "claude-fable-5", "claude-mythos-5-1",
+            "claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-mythos-5-1",
+            "claude-haiku-5-5",
             "claude-opus-5-5", "claude-opus-5", "claude-opus-4-8", "claude-opus-4-7",
             "claude-opus-4-6", "claude-sonnet-5-5", "claude-sonnet-5", "claude-sonnet-4-6",
             "anthropic/claude-sonnet-4-6",

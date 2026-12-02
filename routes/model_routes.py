@@ -1388,6 +1388,40 @@ def _api_key_fingerprint(api_key: Optional[str]) -> str:
     return hashlib.sha256(key.encode("utf-8")).hexdigest()[:8]
 
 
+def refresh_subscription_model_lists() -> int:
+    """Re-read every subscription endpoint's model list from its source.
+
+    Sign-in stores the list once and marks the endpoint manual, and the token
+    lives in the auth session, not on the row, so no other refresh reaches it.
+    Without this a model added since (a Claude id new in this build, a model
+    OpenAI adds to the Codex listing) never shows on an existing connection.
+    Returns how many endpoints changed.
+    """
+    changed = 0
+    try:
+        db = SessionLocal()
+        try:
+            endpoints = db.query(ModelEndpoint).filter(
+                ModelEndpoint.is_enabled == True,  # noqa: E712
+                ModelEndpoint.provider_auth_id.isnot(None),
+            ).all()
+            for ep in endpoints:
+                base = _normalize_base(ep.base_url or "")
+                if not _is_discovery_only_provider(_safe_detect_provider(base)):
+                    continue
+                models = _probe_endpoint(base, _resolve_probe_key(ep), timeout=10)
+                if models and models != _cached_model_ids(ep):
+                    ep.cached_models = json.dumps(models)
+                    changed += 1
+            if changed:
+                db.commit()
+        finally:
+            db.close()
+    except Exception as exc:
+        logger.warning("Subscription model list refresh failed: %s", type(exc).__name__)
+    return changed
+
+
 def setup_model_routes(model_discovery):
     router = APIRouter(prefix="/api")
 
@@ -1486,8 +1520,8 @@ def setup_model_routes(model_discovery):
         def _do():
             try:
                 from concurrent.futures import ThreadPoolExecutor, as_completed
+                changed = bool(force and refresh_subscription_model_lists())
                 db = SessionLocal()
-                changed = False
                 try:
                     if _disable_stale_cookbook_local_endpoints(db):
                         changed = True

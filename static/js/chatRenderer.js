@@ -500,7 +500,10 @@ const MODEL_INFO = {
   // gets its own key: matchModelKey picks the longest matching key, so a bare
   // family key (e.g. 'claude-opus-4') must never be the only match for a newer
   // release priced differently. `cacheRead` is set only where cache hits are
-  // not the standard 0.1x input rate.
+  // not the standard 0.1x input rate. Claude Haiku 5.5 is listed at its rate
+  // for prompts up to 100K tokens; a longer prompt bills the whole request at
+  // 5x ($0.50 / $2.50), which this table does not model.
+  'claude-fable-5-2':     { input: 8.00,  output: 40.00, cacheRead: 0.20, ctx: 1000000 },
   'claude-fable-5-1':     { input: 10.00, output: 50.00, cacheRead: 0.25, ctx: 1000000 },
   'claude-fable-5':       { input: 10.00, output: 50.00, ctx: 1000000 },
   'claude-mythos-5-1':    { input: 10.00, output: 50.00, cacheRead: 0.25, ctx: 1000000 },
@@ -518,6 +521,7 @@ const MODEL_INFO = {
   'claude-sonnet-4-6':    { input: 3.00,  output: 15.00, ctx: 1000000 },
   'claude-sonnet-4-5':    { input: 3.00,  output: 15.00, ctx: 200000 },
   'claude-sonnet-4':      { input: 3.00,  output: 15.00, ctx: 200000 },
+  'claude-haiku-5-5':     { input: 0.10,  output: 0.50,  ctx: 1000000 },
   'claude-haiku-4-5':     { input: 1.00,  output: 5.00,  ctx: 200000 },
   'claude-haiku-3-5':     { input: 0.80,  output: 4.00,  ctx: 200000 },
   'claude-3-5-sonnet':    { input: 3.00,  output: 15.00, ctx: 200000 },

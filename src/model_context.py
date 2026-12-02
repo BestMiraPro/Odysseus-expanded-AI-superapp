@@ -119,6 +119,7 @@ KNOWN_CONTEXT_WINDOWS = {
     'claude-mythos-5': 1000000,
     'claude-opus-5': 1000000,
     'claude-sonnet-5': 1000000,
+    'claude-haiku-5': 1000000,
     'claude-opus-4-8': 1000000,
     'claude-opus-4-7': 1000000,
     'claude-opus-4-6': 1000000,

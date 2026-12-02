@@ -364,7 +364,7 @@ def _crew_config(
 _CREW_NAME = "crew"
 _CREW_SETTINGS_FILE = "omnigent-crew.json"
 _GENERATED_MANIFEST = ".odysseus-generated.json"
-_DEFAULT_CODEX_MODEL = "gpt-5.6-sol"
+_DEFAULT_CODEX_MODEL = "gpt-6.2-sol"
 _REASONING_EFFORTS = ("low", "medium", "high", "xhigh")
 # Descriptions the previous generator wrote; a crew-* dir carrying one of them
 # is ours to retire even before a manifest existed.

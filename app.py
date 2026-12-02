@@ -1139,6 +1139,10 @@ async def _startup_event():
         _startup_tasks.append(start_bg_monitor())
     except Exception as _e:
         logger.warning("Failed to start background-job monitor: %s", _e)
+    # Subscription model lists are stored at sign-in; re-read them so a model
+    # added since, by this build or by the provider, can be picked.
+    from routes.model_routes import refresh_subscription_model_lists
+    _startup_tasks.append(asyncio.create_task(asyncio.to_thread(refresh_subscription_model_lists)))
     # Read users' shared memory repositories now, so the first chat has them.
     try:
         from src.shared_memory import warm_all as _warm_shared_memory
