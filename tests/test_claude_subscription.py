@@ -204,6 +204,13 @@ def test_translator_finish_without_result_is_an_error():
 # provisioning + runtime credentials
 # ---------------------------------------------------------------------------
 
+def test_default_models_put_the_newest_of_each_family_first():
+    models = list(cs.DEFAULT_MODELS)
+    for newer, older in (("claude-fable-5-2", "claude-fable-5-1"),
+                         ("claude-haiku-5-5", "claude-haiku-4-5-20251001")):
+        assert models.index(newer) < models.index(older)
+
+
 def test_provision_token_mode_creates_owner_scoped_endpoint(monkeypatch):
     Session = _mem_db(monkeypatch)
     res = cs.provision("alice", cs.AUTH_MODE_TOKEN, TOKEN)

@@ -38,6 +38,7 @@ def _no_codex_lookup(monkeypatch):
     ("claude-opus-5-5", CLAUDE_ALL, "medium"),
     ("claude-haiku-5-5", CLAUDE_ALL, "medium"),
     ("claude-sonnet-5-5", CLAUDE_ALL, "high"),
+    ("claude-fable-5-2", CLAUDE_ALL, "high"),
     ("claude-fable-5-1", CLAUDE_ALL, "high"),
     ("claude-opus-4-8", CLAUDE_ALL, "high"),
     ("claude-opus-4-6", ("low", "medium", "high", "max"), "high"),

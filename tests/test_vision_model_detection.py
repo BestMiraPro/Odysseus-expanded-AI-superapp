@@ -56,8 +56,8 @@ def test_recognizes_current_hosted_vision_models():
         "gpt-5", "gpt-5.1", "gpt-5-mini", "openai/gpt-5.2",
         "o3", "o3-pro", "o3-2025-04-16", "openai/o3", "o4-mini",
         "grok-4", "grok-4-fast", "x-ai/grok-4.1",
-        "claude-fable-5-1", "claude-mythos-5-1", "claude-opus-5-5", "claude-sonnet-5-5",
-        "claude-haiku-4-5", "claude-3-5-sonnet-20241022", "claude-3-opus-20240229",
+        "claude-fable-5-2", "claude-fable-5-1", "claude-mythos-5-1", "claude-opus-5-5",
+        "claude-sonnet-5-5", "claude-haiku-5-5", "claude-haiku-4-5", "claude-3-5-sonnet-20241022", "claude-3-opus-20240229",
         "claude-3-haiku-20240307", "anthropic/claude-3.7-sonnet",
         "anthropic.claude-opus-4-7",
     ]:

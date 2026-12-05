@@ -54,6 +54,7 @@ def _price(name):
 
 @pytest.mark.skipif(not _HAS_NODE, reason="node binary not on PATH")
 @pytest.mark.parametrize("name, expected", [
+    ("claude-fable-5-2", ("claude-fable-5-2", 8.0, 40.0, 1000000)),
     ("claude-fable-5-1", ("claude-fable-5-1", 10.0, 50.0, 1000000)),
     ("claude-opus-5-5", ("claude-opus-5-5", 4.0, 20.0, 1000000)),
     ("claude-opus-5", ("claude-opus-5", 5.0, 25.0, 1000000)),
@@ -68,6 +69,7 @@ def _price(name):
     ("claude-sonnet-5", ("claude-sonnet-5", 2.0, 10.0, 1000000)),
     ("claude-sonnet-4-6", ("claude-sonnet-4-6", 3.0, 15.0, 1000000)),
     ("anthropic.claude-sonnet-4-5-20250929-v1:0", ("claude-sonnet-4-5", 3.0, 15.0, 200000)),
+    ("claude-haiku-5-5", ("claude-haiku-5-5", 0.1, 0.5, 1000000)),
     ("claude-haiku-4-5", ("claude-haiku-4-5", 1.0, 5.0, 200000)),
     ("claude-haiku-4-5-20251001", ("claude-haiku-4-5", 1.0, 5.0, 200000)),
     ("claude-3-5-haiku-20241022", ("claude-3-5-haiku", 0.8, 4.0, 200000)),
@@ -88,8 +90,10 @@ def test_cache_tokens_use_cache_rates():
     # Sonnet 4.6: reads 0.1x $3 = $0.30/M, 5-minute writes 1.25x $3 = $3.75/M.
     got = _run("getModelCost('claude-sonnet-4-6', 1000000, 0, {read: 900000, write: 100000})")
     assert got == pytest.approx(0.9 * 0.30 + 0.1 * 3.75)
-    # Opus 5.5 cache reads are $0.20/M (0.05x), Fable 5.1 $0.25/M (0.025x).
+    # Opus 5.5 cache reads are $0.20/M (0.05x), Fable 5.1 $0.25/M and
+    # Fable 5.2 $0.20/M (both 0.025x).
     assert _run("getModelCost('claude-opus-5-5', 1000000, 0, {read: 1000000})") == pytest.approx(0.20)
+    assert _run("getModelCost('claude-fable-5-2', 1000000, 0, {read: 1000000})") == pytest.approx(0.20)
     assert _run("getModelCost('claude-fable-5-1', 1000000, 0, {read: 1000000})") == pytest.approx(0.25)
     # Without cache info the full input rate applies (unchanged behaviour).
     assert _run("getModelCost('claude-haiku-4-5', 1000000, 1000000)") == pytest.approx(6.0)

@@ -45,6 +45,8 @@ from src.llm_core import _anthropic_rejects_temperature, _build_anthropic_payloa
         "anthropic/claude-sonnet-5.5",
         "claude-fable-5",
         "claude-fable-5-1",
+        "claude-fable-5-2",
+        "claude-haiku-5-5",
         "claude-mythos-5-1",
         "anthropic.claude-sonnet-5-5",  # Bedrock-style prefix
         "claude-newfamily-6",  # unknown future family at major >= 5

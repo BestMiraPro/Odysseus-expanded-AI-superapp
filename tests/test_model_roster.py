@@ -63,6 +63,14 @@ def test_newest_of_each_family_is_recommended():
     assert rec == {"claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-4-5-20251001", "glm-5.2"}
 
 
+def test_recommended_moves_to_the_newest_subscription_models():
+    older = {"claude-fable-5-1", "claude-haiku-4-5-20251001",
+             "gpt-6.1-sol", "gpt-6-sol", "gpt-5.6-sol", "gpt-6-astra"}
+    newest = {"claude-fable-5-2", "claude-haiku-5-5", "gpt-6.2-sol", "gpt-6.2-astra"}
+    entries = _entries([_row(m) for m in sorted(older | newest)])
+    assert {e.model for e in entries if e.recommended} == newest
+
+
 def test_a_family_two_generations_behind_is_not_recommended():
     entries = _entries([_row("llama-4-scout"), _row("llama-2-chat")])
     rec = {e.model for e in entries if e.recommended}
